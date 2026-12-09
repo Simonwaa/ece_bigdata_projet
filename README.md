@@ -1,62 +1,63 @@
-# Big Data project – <TITLE>
+# Big Data project – Worldwide earthquakes 2023-2024 and the Gutenberg-Richter law
 
 ## Authors
 
 - LASTNAME Firstname
+- LASTNAME Firstname
 
 ## Prerequisites
 
-- An Onyxia account with S3 access (namespace: `user-<onyxia-id>`)
-- An Onyxia service with Python 3.x (e.g. VSCode-python / Jupyter-python), which injects the S3 credentials as environment variables (`AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_SESSION_TOKEN`, `AWS_S3_ENDPOINT`)
+- An Onyxia account with S3 access (namespace `user-<onyxia-id>`, bucket `<onyxia-id>`)
+- An Onyxia **vscode-python** service (2 CPU / 2 Gi is enough), which injects the S3 credentials (`AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_SESSION_TOKEN`, `AWS_S3_ENDPOINT`)
 - `pip install -r requirements.txt`
-- *(if applicable)* `kubectl` access to the namespace, for the manifests in `k8s/`
+- If your bucket is not `s-duparc-ece`: `export S3_BUCKET=<onyxia-id>`
 
 ## Dataset
 
 | Field | Value |
 |---|---|
-| Name | <dataset name> |
-| URL | <url> |
-| License | <license> |
-| Download date | <YYYY-MM-DD> |
-| Size (raw) | <x.x MB>, must be between 1 and 5 MB |
+| Name | USGS earthquake catalogue (ComCat), events M ≥ 4.5, 2023-01-01 → 2025-01-01 |
+| URL | <https://earthquake.usgs.gov/fdsnws/event/1/query?starttime=2023-01-01&endtime=2025-01-01&minmagnitude=4.5&orderby=time-asc&format=csv> |
+| License | Public domain (U.S. Government work, USGS) |
+| Download date | 2026-12-09 (exact timestamp in `raw/_metadata.json`) |
+| Size (raw) | 2.65 MB, 14,048 rows × 22 columns (CSV) |
 
 ## Problem statement
 
-<At most 3 sentences: the question, what is measured, and the verifiable result expected.>
+Do the M ≥ 4.5 earthquakes of 2023-2024 follow the Gutenberg-Richter law with a b-value close to 1? We measure the number of earthquakes per 0.1 magnitude bin, then their distribution by country/region and depth. Expected verifiable result: the fitted b-value compared with the reference value (~1) and the ranking of the most active regions.
 
 ## S3 paths
 
-| Data | Path |
-|---|---|
-| Raw | `s3://<bucket>/bigdata_project/raw/` |
-| Processed | `s3://<bucket>/bigdata_project/processed/` |
-| Final | `s3://<bucket>/bigdata_project/final/` |
+| Layer | Data | Path |
+|---|---|---|
+| Bronze | raw CSV + download metadata | `s3://s-duparc-ece/bigdata_project/raw/` |
+| Silver | cleaned events (Parquet) + quality report | `s3://s-duparc-ece/bigdata_project/processed/` |
+| Gold | aggregates answering the question | `s3://s-duparc-ece/bigdata_project/final/` |
 
 ## Reproduction
 
 ```bash
-# 0. Clone the repo and install the dependencies (in an Onyxia service)
+# 0. In an Onyxia vscode-python service
 git clone https://github.com/Simonwaa/ece_bigdata_projet.git && cd ece_bigdata_projet
 pip install -r requirements.txt
 
-# 1. Download the raw data and upload it to S3
-python src/ingest/<script>.py
+# 1. Bronze: download from the USGS API, check row count and size, upload to S3 raw/
+python src/ingest/download_usgs.py
 
-# 2. Run the processing
-python src/processing/<script>.py
+# 2. Silver: clean and type, write Parquet + quality report to S3 processed/
+python src/processing/to_silver.py
 
-# 3. Check the result independently
-python src/verification/<script>.py
+# 3. Gold and independent check (to come)
 ```
 
-**Restart:** every step reads its input from S3 and overwrites its output, so any step can be rerun on its own.
+**Restart:** every step reads its input from S3 and overwrites its output, so any step can be rerun on its own. The silver schema and cleaning rules are in `docs/silver_schema.md`.
 
 ## Repository layout
 
 ```text
 ├── README.md
+├── docs/       # silver schema
 ├── evidence/   # numbered screenshots 01_..., 02_... (Onyxia ID and date visible)
-├── src/        # all code: ingest/, processing/, verification/
+├── src/        # ingest/ (bronze), processing/ (silver, gold), verification/
 └── k8s/        # Kubernetes manifests, if applicable
 ```
