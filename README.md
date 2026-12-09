@@ -7,10 +7,10 @@
 
 ## Prerequisites
 
-- An Onyxia account with S3 access (namespace `user-<onyxia-id>`, bucket `<onyxia-id>`)
+- An Onyxia account with S3 access (namespace `user-<onyxia-id>`, bucket `user-<onyxia-id>`)
 - An Onyxia **vscode-python** service (2 CPU / 2 Gi is enough), which injects the S3 credentials (`AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_SESSION_TOKEN`, `AWS_S3_ENDPOINT`)
 - `pip install -r requirements.txt`
-- If your bucket is not `s-duparc-ece`: `export S3_BUCKET=<onyxia-id>`
+- If your bucket is not `user-s-duparc-ece`: `export S3_BUCKET=user-<onyxia-id>`
 
 ## Dataset
 
@@ -30,9 +30,9 @@ Do the M ≥ 4.5 earthquakes of 2023-2024 follow the Gutenberg-Richter law with 
 
 | Layer | Data | Path |
 |---|---|---|
-| Bronze | raw CSV + download metadata | `s3://s-duparc-ece/bigdata_project/raw/` |
-| Silver | cleaned events (Parquet) + quality report | `s3://s-duparc-ece/bigdata_project/processed/` |
-| Gold | aggregates answering the question | `s3://s-duparc-ece/bigdata_project/final/` |
+| Bronze | raw CSV + download metadata | `s3://user-s-duparc-ece/bigdata_project/raw/` |
+| Silver | cleaned events (Parquet) + quality report | `s3://user-s-duparc-ece/bigdata_project/processed/` |
+| Gold | aggregates answering the question | `s3://user-s-duparc-ece/bigdata_project/final/` |
 
 ## Reproduction
 

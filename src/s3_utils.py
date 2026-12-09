@@ -5,8 +5,8 @@ from datetime import datetime, timezone
 
 import s3fs
 
-# Personal bucket = Onyxia user name (namespace without "user-"). Override with S3_BUCKET.
-BUCKET = os.environ.get("S3_BUCKET", "s-duparc-ece")
+# Personal bucket = Onyxia namespace. Override with S3_BUCKET.
+BUCKET = os.environ.get("S3_BUCKET", "user-s-duparc-ece")
 PREFIX = f"{BUCKET}/bigdata_project"
 RAW = f"{PREFIX}/raw"  # bronze: files exactly as downloaded
 PROCESSED = f"{PREFIX}/processed"  # silver: cleaned, typed, one row per event
