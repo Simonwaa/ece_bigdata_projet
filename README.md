@@ -32,7 +32,7 @@ Do the M ≥ 4.5 earthquakes of 2023-2024 follow the Gutenberg-Richter law with 
 |---|---|---|
 | Bronze | raw CSV + download metadata | `s3://user-s-duparc-ece/bigdata_project/raw/` |
 | Silver | cleaned events (Parquet) + quality report | `s3://user-s-duparc-ece/bigdata_project/processed/` |
-| Gold | aggregates answering the question | `s3://user-s-duparc-ece/bigdata_project/final/` |
+| Gold | `magnitude_frequency`, `region_ranking`, `depth_profile` (Parquet), `b_value.json`, `verification_report.json` | `s3://user-s-duparc-ece/bigdata_project/final/` |
 
 ## Reproduction
 
@@ -47,7 +47,14 @@ python src/ingest/download_usgs.py
 # 2. Silver: clean and type, write Parquet + quality report to S3 processed/
 python src/processing/to_silver.py
 
-# 3. Gold and independent check (to come)
+# 3. Gold: Gutenberg-Richter b-value, region ranking, depth profile -> S3 final/
+python src/processing/to_gold.py
+
+# 4. Independent check: DuckDB SQL on the bronze CSV + USGS count API (exit 1 if a check fails)
+python src/verification/check_gold.py
+
+# Listing of each layer (evidence screenshots)
+python src/list_s3.py raw && python src/list_s3.py processed && python src/list_s3.py final
 ```
 
 **Restart:** every step reads its input from S3 and overwrites its output, so any step can be rerun on its own. The silver schema and cleaning rules are in `docs/silver_schema.md`.
